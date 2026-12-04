@@ -177,7 +177,7 @@ private fun HewanCard(hewan: Hewan, onClick: () -> Unit) {
 }
 
 @Composable
-private fun StatusBadge(status: String) {
+internal fun StatusBadge(status: String) {
     val tersedia = status.equals("tersedia", ignoreCase = true)
     Surface(
         shape = RoundedCornerShape(50),
@@ -194,7 +194,7 @@ private fun StatusBadge(status: String) {
     }
 }
 
-private fun formatRupiah(value: Int): String {
+internal fun formatRupiah(value: Int): String {
     val formatter = NumberFormat.getInstance(Locale.forLanguageTag("id-ID"))
     return "Rp ${formatter.format(value)}"
 }
