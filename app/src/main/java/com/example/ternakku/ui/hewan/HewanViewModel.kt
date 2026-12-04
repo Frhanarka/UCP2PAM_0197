@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.ternakku.data.model.Hewan
 import com.example.ternakku.data.remote.Resource
 import com.example.ternakku.data.repository.HewanRepository
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,7 +19,6 @@ data class HewanListUiState(
     val error: String? = null,
     val sessionExpired: Boolean = false
 ) {
-    // Hasil search: cocokkan query dengan nama atau jenis, tanpa peduli huruf besar/kecil
     val visibleItems: List<Hewan>
         get() {
             val q = query.trim()
@@ -35,14 +35,19 @@ class HewanViewModel(private val repository: HewanRepository) : ViewModel() {
     private val _uiState = MutableStateFlow(HewanListUiState())
     val uiState: StateFlow<HewanListUiState> = _uiState.asStateFlow()
 
+    private var loadJob: Job? = null
+
     init {
         loadHewan()
+        // Muat ulang otomatis setiap ada tambah/edit/hapus yang berhasil
+        viewModelScope.launch {
+            repository.changes.collect { loadHewan() }
+        }
     }
 
     fun loadHewan() {
-        if (_uiState.value.isLoading) return
-
-        viewModelScope.launch {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
 
             when (val result = repository.getAll()) {
@@ -53,7 +58,6 @@ class HewanViewModel(private val repository: HewanRepository) : ViewModel() {
                     it.copy(
                         isLoading = false,
                         error = result.message,
-                        // Token kedaluwarsa/tidak valid: backend membalas 401 atau 403
                         sessionExpired = result.code == 401 || result.code == 403
                     )
                 }

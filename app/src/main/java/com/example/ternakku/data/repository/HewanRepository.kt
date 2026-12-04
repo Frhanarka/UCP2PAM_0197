@@ -5,8 +5,15 @@ import com.example.ternakku.data.model.HewanRequest
 import com.example.ternakku.data.remote.ApiService
 import com.example.ternakku.data.remote.Resource
 import com.example.ternakku.data.remote.safeApiCall
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 
 class HewanRepository(private val api: ApiService) {
+
+    // Sinyal "data berubah": dikirim setelah create/update/delete sukses
+    private val _changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val changes: SharedFlow<Unit> = _changes.asSharedFlow()
 
     suspend fun getAll(): Resource<List<Hewan>> =
         when (val r = safeApiCall { api.getHewan() }) {
@@ -25,7 +32,7 @@ class HewanRepository(private val api: ApiService) {
     suspend fun create(request: HewanRequest): Resource<Hewan> =
         when (val r = safeApiCall { api.createHewan(request) }) {
             is Resource.Success -> r.data.data
-                ?.let { Resource.Success(it) }
+                ?.let { _changes.tryEmit(Unit); Resource.Success(it) }
                 ?: Resource.Error("Server tidak mengembalikan data")
             is Resource.Error -> r
         }
@@ -33,14 +40,17 @@ class HewanRepository(private val api: ApiService) {
     suspend fun update(id: Int, request: HewanRequest): Resource<Hewan> =
         when (val r = safeApiCall { api.updateHewan(id, request) }) {
             is Resource.Success -> r.data.data
-                ?.let { Resource.Success(it) }
+                ?.let { _changes.tryEmit(Unit); Resource.Success(it) }
                 ?: Resource.Error("Server tidak mengembalikan data")
             is Resource.Error -> r
         }
 
     suspend fun delete(id: Int): Resource<String> =
         when (val r = safeApiCall { api.deleteHewan(id) }) {
-            is Resource.Success -> Resource.Success(r.data.message ?: "Data hewan berhasil dihapus")
+            is Resource.Success -> {
+                _changes.tryEmit(Unit)
+                Resource.Success(r.data.message ?: "Data hewan berhasil dihapus")
+            }
             is Resource.Error -> r
         }
 }
