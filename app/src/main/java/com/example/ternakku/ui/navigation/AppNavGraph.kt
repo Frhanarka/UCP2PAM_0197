@@ -18,6 +18,7 @@ import com.example.ternakku.ui.ViewModelFactory
 import com.example.ternakku.ui.auth.AuthViewModel
 import com.example.ternakku.ui.auth.LoginScreen
 import com.example.ternakku.ui.hewan.HewanListScreen
+import com.example.ternakku.ui.hewan.HewanViewModel
 
 object Routes {
     const val LOGIN = "login"
@@ -59,7 +60,13 @@ fun AppNavGraph(factory: ViewModelFactory) {
             LoginScreen(viewModel = authViewModel)
         }
         composable(Routes.LIST) {
-            HewanListScreen(onLogout = { authViewModel.logout() })
+            val hewanViewModel: HewanViewModel = viewModel(factory = factory)
+            HewanListScreen(
+                viewModel = hewanViewModel,
+                onAddClick = { /* TODO: ke layar form tambah (langkah berikutnya) */ },
+                onItemClick = { /* TODO: ke layar detail (langkah berikutnya) */ },
+                onLogout = { authViewModel.logout() }
+            )
         }
     }
 }

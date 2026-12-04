@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.ternakku.data.AppContainer
 import com.example.ternakku.ui.auth.AuthViewModel
+import com.example.ternakku.ui.hewan.HewanFormViewModel
 import com.example.ternakku.ui.hewan.HewanViewModel
+import kotlin.jvm.java
 
 class ViewModelFactory(private val container: AppContainer) : ViewModelProvider.Factory {
 
@@ -15,6 +17,8 @@ class ViewModelFactory(private val container: AppContainer) : ViewModelProvider.
                 AuthViewModel(container.authRepository) as T
             modelClass.isAssignableFrom(HewanViewModel::class.java) ->
                 HewanViewModel(container.hewanRepository) as T
+            modelClass.isAssignableFrom(HewanFormViewModel::class.java) ->
+                HewanFormViewModel(container.hewanRepository) as T
             else -> throw IllegalArgumentException("ViewModel tidak dikenal: ${modelClass.name}")
         }
     }
